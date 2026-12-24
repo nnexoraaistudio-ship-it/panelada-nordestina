@@ -11,15 +11,23 @@ function wa(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t)}
 document.querySelectorAll('[data-wa]').forEach(function(a){var t=a.getAttribute('data-wa');if(t)a.href=wa(t)});
 var mb=$('#mb'),nv=$('#nv');mb.addEventListener('click',function(){var o=nv.classList.toggle('on');mb.setAttribute('aria-expanded',o)});
 function tem(x){return !x.dia||HOJE.indexOf(x.n)>-1}
-var dest=$('#dest');
-if(dest){var h='',f=[['Panelada','img/marmita-panelada.jpg','Marmita M R$ 18 · G R$ 23'],['Assado de panela','img/marmita-frango-ao-molho.jpg','Marmita M R$ 22 · G R$ 27'],['Frango ao molho','img/marmita-frango-ao-molho.jpg','Marmita M R$ 20 · G R$ 25']];
-f.forEach(function(x){h+='<article class="card"><img src="'+x[1]+'" width="900" height="600" loading="lazy" alt="'+esc(x[0])+' (foto ilustrativa)"><h3>'+esc(x[0])+'</h3><p>'+esc(x[2])+'</p></article>'});dest.innerHTML=h}
-var hj=$('#hoje');
-if(hj){var o='';[['Panelada','Marmita M R$ 18 · G R$ 23'],['Assado de panela','Marmita M R$ 22 · G R$ 27'],['Frango ao molho','Marmita M R$ 20 · G R$ 25'],['Frango frito','Marmita M R$ 20 · G R$ 25'],['Bife de frango','Marmita M R$ 20 · G R$ 25']].forEach(function(x){var it=null;for(var k in M)M[k].forEach(function(y){if(y.n===x[0])it=y});if(it&&!tem(it))return;o+='<article>'+(IMG[x[0]]?'<img src="'+IMG[x[0]]+'" width="92" height="92" alt="'+esc(x[0])+' (foto ilustrativa)">':'')+'<div><h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p></div></article>'});hj.innerHTML=o}
+var CFG=window.PANELADA_CFG||{},DB=!!(CFG.url&&CFG.anon);
+function minV(x){return x.v.reduce(function(a,b){return a[1]<=b[1]?a:b})}
+function homeHoje(){var hj=$('#hoje');if(!hj)return;var o='';
+Object.keys(M).forEach(function(k){M[k].forEach(function(x){if(!x.v||!tem(x)||k!=='Marmitas')return;
+o+='<article>'+(IMG[x.n]?'<img src="'+IMG[x.n]+'" width="92" height="92" alt="'+esc(x.n)+' (foto ilustrativa)">':'')+'<div><h3>'+esc(x.n)+'</h3><p>'+x.v.map(function(v){return v[0]+' '+brl(v[1])}).join(' · ')+'</p></div></article>'})});hj.innerHTML=o}
+homeHoje();
+function api(path,opt){opt=opt||{};opt.headers=Object.assign({apikey:CFG.anon,Authorization:'Bearer '+CFG.anon,'Content-Type':'application/json'},opt.headers||{});return fetch(CFG.url+path,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function carregarBanco(){if(!DB)return Promise.resolve();return api('/rest/v1/produtos?select=nome,variante,preco,dia,hoje,ativo').then(function(rows){
+var pr={},dias={};rows.forEach(function(r){if(!r.ativo)return;pr[r.nome+'|'+r.variante]=Number(r.preco);if(r.dia)dias[r.nome]=(dias[r.nome]||r.hoje)})
+HOJE=Object.keys(dias).filter(function(n){return dias[n]});
+Object.keys(M).forEach(function(k){M[k].forEach(function(x){if(x.v)x.v.forEach(function(v){var p=pr[x.n+'|'+v[0]];if(p!=null)v[1]=p})})});
+rebuildP();homeHoje();if(window.__lista)window.__lista()}).catch(function(){})}
+function rebuildP(){P={};Object.keys(M).forEach(function(k){M[k].forEach(function(x){(x.v||[]).forEach(function(v){P[key(x.n,v[0])]=v[1]})})})}
+var P={};function key(n,v){return v?n+' ('+v+')':n}rebuildP();
+carregarBanco();
 if(!$('#abas'))return;
-var cart={},tab=Object.keys(M)[0],P={};
-function key(n,v){return v?n+' ('+v+')':n}
-Object.keys(M).forEach(function(k){M[k].forEach(function(x){(x.v||[]).forEach(function(v){P[key(x.n,v[0])]=v[1]})})});
+var cart={};
 function abas(){var h='';Object.keys(M).forEach(function(k,i){h+='<a href="#c'+i+'">'+esc(k)+'</a>'});$('#abas').innerHTML=h}
 function lista(){var h='';Object.keys(M).forEach(function(k,i){h+='<section class="cat" id="c'+i+'"><h2>'+esc(k)+'</h2>';M[k].forEach(function(x){var ok=tem(x),tag=x.dia?'<span class="tag '+(ok?'sim':'nao')+'">'+(ok?'Tem hoje':'Hoje não tem')+'</span>':'';
 h+='<div class="pr'+(ok?'':' off')+'">'+(IMG[x.n]?'<img src="'+IMG[x.n]+'" width="110" height="110" loading="lazy" alt="'+esc(x.n)+' (foto ilustrativa)">':'')+'<div class="it"><h3>'+esc(x.n)+' '+tag+'</h3>'+(x.d?'<p>'+esc(x.d)+'</p>':'')+'<div class="vs">';
@@ -40,5 +48,16 @@ if(m){var k=m.dataset.m;cart[k]--;if(cart[k]<=0)delete cart[k];lista();barra();i
 $('#abrir').onclick=function(){resumo();$('#gaveta').hidden=false};
 $('#fechar').onclick=function(){$('#gaveta').hidden=true};
 document.querySelectorAll('#gaveta input').forEach(function(i){i.addEventListener('input',function(){$('#endl').hidden=document.querySelector('input[name=ent]:checked').value!=='Entrega';msg()})});
+$('#env').addEventListener('click',function(e){
+var s=soma();if(!s[0]){e.preventDefault();return}
+if(!DB)return; /* sem banco: segue o link do WhatsApp normalmente */
+e.preventDefault();var btn=this,orig=btn.textContent;btn.textContent='Enviando...';
+var itens=[];for(var k in cart){var m=k.match(/^(.*) \((.*)\)$/);itens.push({nome:m[1],variante:m[2],qtd:cart[k]})}
+var ent=document.querySelector('input[name=ent]:checked').value;
+api('/rest/v1/rpc/criar_pedido',{method:'POST',body:JSON.stringify({p_nome:$('#nome').value||null,p_entrega:ent,p_endereco:ent==='Entrega'?($('#end').value||null):null,p_obs:$('#obs').value||null,p_itens:itens})})
+.then(function(r){var n=r[0]?r[0].numero:r.numero;var t=decodeURIComponent((btn.href.split('text=')[1]||''));
+location.href=wa('Pedido nº '+n+'\n'+t);cart={};})
+.catch(function(){btn.textContent=orig;location.href=btn.href})});
+window.__lista=function(){lista();barra();if(!$('#gaveta').hidden)resumo()};
 abas();lista();
 })();

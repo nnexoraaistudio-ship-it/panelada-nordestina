@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://*.supabase.co; form-action 'none'; object-src 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de pedidos · Panelada Nordestina</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body class="pn">
+<header class="pt"><strong>Panelada Nordestina · Pedidos</strong><span id="quem"></span><button type="button" id="sair" hidden>Sair</button></header>
+<main>
+<form id="login" class="lg">
+<h1>Entrar</h1>
+<label>E-mail<input id="em" type="email" autocomplete="username" required></label>
+<label>Senha<input id="pw" type="password" autocomplete="current-password" required></label>
+<button class="btn" type="submit">Entrar</button><p id="erro" role="alert"></p>
+</form>
+<div id="app" hidden>
+<nav class="ab" aria-label="Seções"><button type="button" data-v="pedidos" aria-pressed="true">Pedidos de hoje</button><button type="button" data-v="cardapio" aria-pressed="false">Tem hoje?</button></nav>
+<section id="v-pedidos">
+<div class="res" id="res"></div>
+<div class="col" id="cols"></div>
+</section>
+<section id="v-cardapio" hidden>
+<p class="peq">Ligue o que tem hoje. O site mostra só o que está ligado e já bloqueia o pedido do resto.</p>
+<ul class="hj-l" id="hojel"></ul>
+</section>
+</div>
+</main>
+<script src="config.js"></script>
+<script src="painel.js"></script>
+</body></html>
