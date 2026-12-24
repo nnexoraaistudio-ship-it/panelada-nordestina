@@ -7,3 +7,6 @@ Site estático de 5 páginas: Início, Cardápio, Sobre, Como pedir, Contato. Ab
 - Faixa "Prévia em construção" no topo (classe .previa): remover ao publicar. Remover também noindex.
 ## Falta para publicar
 Repositório próprio da cliente, domínio, política de privacidade dela, painel de vendas (etapa 2, orçamento separado).
+## Mídia da cliente (trocar assim que ela mandar)
+- Vídeo da abertura: coloque video/hero.mp4 (curto, 10-15 s, sem som, até ~8 MB). Sem o arquivo, aparece a foto.
+- Fotos dos pratos: substituir img/panela.jpg (panelada), img/mesa-farta.jpg (assado de panela), img/prato.jpg (frango ao molho). Frango frito e bife de frango ainda sem foto (mapa IMG em site.js).

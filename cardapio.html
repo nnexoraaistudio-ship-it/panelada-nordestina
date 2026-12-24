@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cardápio · Panelada Nordestina</title>
 <meta name="robots" content="noindex,nofollow">
@@ -16,7 +16,8 @@
 <nav id="nv" aria-label="Principal"><a href="index.html">Início</a><a href="cardapio.html" aria-current="page">Cardápio</a><a href="sobre.html">Sobre</a><a href="como-pedir.html">Como pedir</a><a href="contato.html">Contato</a><a class="btn pq" data-wa="Olá! Vim pelo site da Panelada Nordestina.">Pedir no WhatsApp</a></nav></header>
 <main>
 <section class="cab"><h1>Cardápio</h1><p>Toque em “Adicionar” e finalize no WhatsApp.</p></section>
-<section class="blk"><div class="abas" id="abas" role="tablist" aria-label="Categorias"></div><ul class="lista" id="lista"></ul></section>
+<nav class="chips" id="abas" aria-label="Categorias"></nav>
+<section class="blk"><div id="lista"></div></section>
 <div class="sacola" id="sacola" hidden><span id="sq">0 itens</span><button class="btn" type="button" id="abrir">Ver pedido</button></div>
 <div class="gaveta" id="gaveta" hidden role="dialog" aria-modal="true" aria-label="Seu pedido"><div class="gv"><h2>Seu pedido</h2><ul id="pl"></ul>
 <label>Seu nome<input id="nome" autocomplete="name"></label>
@@ -29,5 +30,6 @@
 <footer class="rodape"><div><strong>Panelada Nordestina</strong><p>Comida caseira, feita com tempo e tempero de casa.</p></div>
 <div><a href="cardapio.html">Cardápio</a> · <a href="como-pedir.html">Como pedir</a> · <a href="contato.html">Contato</a></div>
 <p class="peq">Site desenvolvido pela <a href="https://voluen.com.br">Voluen Sites</a>. Fotos ilustrativas.</p></footer>
+<a class="zap" data-wa="Olá! Vim pelo site da Panelada Nordestina." aria-label="Chamar no WhatsApp">WhatsApp</a>
 <script src="site.js"></script>
 </body></html>
