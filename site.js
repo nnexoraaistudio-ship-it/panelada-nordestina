@@ -14,9 +14,13 @@ function tem(x){return !x.dia||HOJE.indexOf(x.n)>-1}
 var CFG=window.PANELADA_CFG||{},DB=!!(CFG.url&&CFG.anon);
 function minV(x){return x.v.reduce(function(a,b){return a[1]<=b[1]?a:b})}
 function homeHoje(){var hj=$('#hoje');if(!hj)return;var o='';
-Object.keys(M).forEach(function(k){M[k].forEach(function(x){if(!x.v||!tem(x)||k!=='Marmitas')return;
-o+='<article>'+(IMG[x.n]?'<img src="'+IMG[x.n]+'" width="92" height="92" alt="'+esc(x.n)+' (foto ilustrativa)">':'')+'<div><h3>'+esc(x.n)+'</h3><p>'+x.v.map(function(v){return v[0]+' '+brl(v[1])}).join(' · ')+'</p></div></article>'})});hj.innerHTML=o}
+M['Marmitas'].forEach(function(x){if(!x.v||!tem(x))return;
+o+='<article class="hc rv on"><div class="im">'+(IMG[x.n]?'<img src="'+IMG[x.n]+'" width="600" height="450" loading="lazy" alt="'+esc(x.n)+' (foto ilustrativa)">':'')+(x.dia?'<span class="pl">Tem hoje</span>':'')+'</div><div class="tx"><h3>'+esc(x.n)+'</h3><p>'+x.v.map(function(v){return v[0]+' <b>'+brl(v[1])+'</b>'}).join(' · ')+'</p></div></article>'});hj.innerHTML=o}
 homeHoje();
+/* animações de entrada e cabeçalho */
+(function(){var t=$('.topo');if(t)addEventListener('scroll',function(){t.classList.toggle('s',scrollY>20)},{passive:true});
+var els=document.querySelectorAll('.rv:not(.on)');if(!('IntersectionObserver' in window)){els.forEach(function(n){n.classList.add('on')});return}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.15});els.forEach(function(n){io.observe(n)})})();
 function api(path,opt){opt=opt||{};opt.headers=Object.assign({apikey:CFG.anon,Authorization:'Bearer '+CFG.anon,'Content-Type':'application/json'},opt.headers||{});return fetch(CFG.url+path,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
 function carregarBanco(){if(!DB)return Promise.resolve();return api('/rest/v1/produtos?select=nome,variante,preco,dia,hoje,ativo').then(function(rows){
 var pr={},dias={};rows.forEach(function(r){if(!r.ativo)return;pr[r.nome+'|'+r.variante]=Number(r.preco);if(r.dia)dias[r.nome]=(dias[r.nome]||r.hoje)})
